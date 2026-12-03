@@ -8,6 +8,7 @@ state_dict_vae) can be loaded for both training resume and inference.
 """
 
 import time
+from pathlib import Path
 
 import torch
 from cosmos_predict2.conditioner import DataType
@@ -24,12 +25,28 @@ from model import MiniTrainDIT
 
 
 def get_pipeline_config(
-    base_dir: str = "/work/models/base", fast_pipeline: bool = False
+    base_dir: str = "/work/models/base",
+    fast_pipeline: bool = False,
+    *,
+    cosmos_checkpoint_dir: str | Path | None = None,
 ) -> LazyDict[Text2ImagePipelineConfig]:
     config = get_cosmos_predict2_text2image_pipeline(model_size="0.6B", fast_tokenizer=False)
     # config.dit_path = f"{base_dir}/model_fast_tokenizer.pt"
     # config.tokenizer["vae_pth"] = f"{base_dir}/tokenizer_fast.pth"
     config.dit_path = "checkpoints/nvidia/Cosmos-Predict2-0.6B-Text2Image/model.pt"
+    if cosmos_checkpoint_dir is not None:
+        from cosmos_predict2.models.text2image_dit import CheckpointMode, SACConfig
+
+        root = Path(cosmos_checkpoint_dir).expanduser().resolve()
+        dit = root / "model.pt"
+        tokenizer = root / "tokenizer" / "tokenizer.pth"
+        for path in (dit, tokenizer):
+            if not path.is_file():
+                raise FileNotFoundError(path)
+        config.dit_path = str(dit)
+        config.tokenizer["vae_pth"] = str(tokenizer)
+        config.guardrail_config.checkpoint_dir = str(root.parent.parent)
+        config.net.sac_config = SACConfig(mode=CheckpointMode.MM_ONLY, every_n_blocks=1)
     config.guardrail_config.enabled = False
     if fast_pipeline:
         config.net["_target_"] = MiniTrainDIT
@@ -197,6 +214,7 @@ class Pix2Pix_Turbo(torch.nn.Module):
         batch_size=1,
         device: str | torch.device = "cuda",
         dtype: torch.dtype = torch.bfloat16,
+        cosmos_checkpoint_dir: str | Path | None = None,
     ):
         super().__init__()
 
@@ -214,6 +232,7 @@ class Pix2Pix_Turbo(torch.nn.Module):
         self.use_sched = use_sched
         if self.use_sched:
             self.sched = None
+        self.cosmos_checkpoint_dir = cosmos_checkpoint_dir
 
         self.initialize_cosmos_model(device=device, dtype=dtype)
         self.set_train()
@@ -255,7 +274,7 @@ class Pix2Pix_Turbo(torch.nn.Module):
         print("=" * 50)
 
     def initialize_cosmos_model(self, device: str | torch.device, dtype: torch.dtype):
-        config = get_pipeline_config(fast_pipeline=False)
+        config = get_pipeline_config(fast_pipeline=False, cosmos_checkpoint_dir=self.cosmos_checkpoint_dir)
         model = Text2ImagePipeline.from_config(config, 
                                                 use_text_encoder=False,
                                                 dit_path=config.dit_path

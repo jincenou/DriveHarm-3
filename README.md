@@ -113,6 +113,10 @@ The training set combines five complementary data sources, each targeting a spec
 
 ## Training
 
+### DriveHarm-3 · STORM and SplatAD
+
+The [512 × 288 mixed training recipe](./doc/storm_splatad_512x288.md) includes the data builder, paper loss, and inference with raw render history. The 1,000-, 2,000-, and 3,000-step weights are available in the [experimental pre-release](https://github.com/jincenou/DriveHarm-3/releases/tag/storm-splatad-512x288-v0.1.0). Built on NVIDIA Cosmos.
+
 ### 1. Data Preparation
 
 The released dataset unpacks into the following paired-directory layout:

@@ -1,0 +1,13 @@
+DriveHarm-3 STORM and SplatAD fine-tuned checkpoints
+
+Licensed by NVIDIA Corporation under the NVIDIA Open Model License
+Built on NVIDIA Cosmos
+
+These checkpoints are modified versions of NVIDIA Harmonizer's temporal
+checkpoint, fine-tuned on paired STORM and SplatAD nuScenes renders.
+The repository's Apache-2.0 LICENSE applies to its source code. The
+NVIDIA Open Model License agreement accompanies the checkpoint assets.
+
+NVIDIA Harmonizer: https://huggingface.co/nvidia/Harmonizer
+NVIDIA Cosmos: https://huggingface.co/nvidia/Cosmos-Predict2-0.6B-Text2Image
+nuScenes data terms: https://www.nuscenes.org/terms-of-use

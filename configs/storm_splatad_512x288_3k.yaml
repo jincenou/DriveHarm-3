@@ -1,0 +1,12 @@
+image_wh: [512, 288]
+history_frames: 4
+storm_gap_us: 450000
+seed: 42
+world_size: 8
+steps: 3000
+checkpoint_interval: 1000
+precision: bf16
+learning_rate: 0.00002
+timestep: 250
+recompute_previous: true
+initial_sha256: 6e65e9ec33019a49f7f0d15f81f5e089c2527e131bd5339d6a14f9b3531db524
